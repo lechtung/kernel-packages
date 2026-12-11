@@ -54,7 +54,7 @@ Version: %{_basekver}.%{_stablekver}
 
 %define ogcver @@OGCVER@@
 %define buildnum @@BUILDNUM@@
-Release: ogc%{ogcver}%{_rcrel}.%{buildnum}.bc250%{?dist}
+Release: ogc%{ogcver}%{_rcrel}.%{buildnum}.bc250.2%{?dist}
 
 # Define rawhide fedora version
 %define _rawhidever 44

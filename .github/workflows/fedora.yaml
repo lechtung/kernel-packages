@@ -360,7 +360,9 @@ jobs:
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
+                  scripts/config --module SENSORS_NCT6687
                   make olddefconfig
+                  grep "^CONFIG_SENSORS_NCT6687=m" .config
 
             - name: Build
               if: steps.check-existing.outputs.exists != 'true'
