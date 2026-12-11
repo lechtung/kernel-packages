@@ -360,12 +360,14 @@ jobs:
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
-                  grep -n "SENSORS_NCT6687" drivers/hwmon/Kconfig || echo "NO ESTA EN KCONFIG"
+                  grep -n -A 6 "^config SENSORS_NCT6687" drivers/hwmon/Kconfig
+                  grep "HAS_IOPORT" .config || echo "NO ESTA HAS_IOPORT"
                   scripts/config --disable SENSORS_NCT6683
+                  scripts/config --enable HAS_IOPORT || true
                   scripts/config --module SENSORS_NCT6687
                   make olddefconfig
-                  grep "NCT668" .config || echo "NO ESTA EN .config"
-                  grep -E "^CONFIG_SENSORS_NCT6687=[ym]" .config
+                  grep -E "HAS_IOPORT|SENSORS_NCT668" .config
+                  grep -E "^CONFIG_SENSORS_NCT6687=[ym]" .config                  
 
             - name: Build
               if: steps.check-existing.outputs.exists != 'true'
