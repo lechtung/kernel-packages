@@ -354,18 +354,17 @@ jobs:
                   config: linux-${{ steps.version.outputs.tar_kver }}/.config
                   set: config/lts.config.set
                   unset: config/lts.config.unset
-
+                  
             - name: Validate combined kernel config file
               if: steps.check-existing.outputs.exists != 'true'
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
                   scripts/config --disable SENSORS_NCT6683
+                  scripts/config --module SENSORS_NCT6687
                   make olddefconfig
-                  scripts/config --set-module SENSORS_NCT6687
-                  make olddefconfig
-                  grep "^CONFIG_SENSORS_NCT6687=m" .config                  
-
+                  grep "^CONFIG_SENSORS_NCT6687=m" .config
+               
             - name: Build
               if: steps.check-existing.outputs.exists != 'true'
               run: |
