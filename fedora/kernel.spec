@@ -54,7 +54,7 @@ Version: %{_basekver}.%{_stablekver}
 
 %define ogcver @@OGCVER@@
 %define buildnum @@BUILDNUM@@
-Release: ogc%{ogcver}%{_rcrel}.%{buildnum}%{?dist}
+Release: ogc%{ogcver}%{_rcrel}.%{buildnum}.bc250%{?dist}
 
 # Define rawhide fedora version
 %define _rawhidever 44
@@ -345,6 +345,12 @@ analysing the logical and timing behavior of Linux.
 
 # Apply OGC patch
 patch -p1 -i %{PATCH0}
+
+# Apply BC-250 display/VRR patches
+for p in %{_sourcedir}/bc250-*.patch; do
+  echo "Applying BC-250 patch: $p"
+  patch -p1 -i "$p"
+done
 
 # Fetch the config and move it to the proper directory
 cp %{SOURCE1} .config

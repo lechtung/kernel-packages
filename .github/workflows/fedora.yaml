@@ -26,15 +26,8 @@ jobs:
             fail-fast: false
             matrix:
                 target:
-                    - id: fc43
-                      image: 'fedora:43'
-                    - id: fc44
-                      image: 'fedora:44'
                     - id: fc45
                       image: 'fedora:45'
-                    - id: el10
-                      image: 'quay.io/centos/centos:stream10'
-                      base_config_fedora: '43'
         runs-on: ubuntu-latest
 
         permissions:
@@ -336,6 +329,10 @@ jobs:
                   tar -xf linux-${TAR_KVER}.tar.xz
                   cd linux-${TAR_KVER}
                   patch -Np1 < ../monolithic.patch
+                  for p in ../fedora/bc250-patches/bc250-*.patch; do
+                    echo "Applying BC-250 patch: $(basename "$p")"
+                    patch -Np1 < "$p"
+                  done
 
             - name: Merge kernel configuration files
               if: steps.check-existing.outputs.exists != 'true'
@@ -374,10 +371,19 @@ jobs:
                   # Pre-populate SOURCES with already-downloaded files
                   cp linux-${TAR_KVER}.tar.xz "$TOPDIR/SOURCES/"
                   cp monolithic.patch "$TOPDIR/SOURCES/"
+                  cp fedora/bc250-patches/bc250-*.patch "$TOPDIR/SOURCES/"
                   cp fedora/kvm_stat.logrotate "$TOPDIR/SOURCES/"
                   # Copy patched config
                   cp linux-${TAR_KVER}/.config "$TOPDIR/SOURCES/config"
-                  rpmbuild --define "_topdir $TOPDIR" -ba ./fedora/kernel.spec
+                  rpmbuild --define "_topdir $TOPDIR" -bb ./fedora/kernel.spec
+
+            - name: Upload RPMs artifact
+              if: steps.check-existing.outputs.exists != 'true'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: kernel-bc250-${{ matrix.target.id }}
+                  path: rpmbuild/RPMS/x86_64/*.rpm
+                  retention-days: 7
 
             - name: Setup Cosign
               if: startsWith(github.ref, 'refs/tags/') && steps.check-existing.outputs.exists != 'true'
