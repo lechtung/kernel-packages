@@ -360,6 +360,7 @@ jobs:
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
+                  scripts/config --disable SENSORS_NCT6683
                   scripts/config --module SENSORS_NCT6687
                   make olddefconfig
                   grep "^CONFIG_SENSORS_NCT6687=m" .config
@@ -373,11 +374,14 @@ jobs:
                   # Pre-populate SOURCES with already-downloaded files
                   cp linux-${TAR_KVER}.tar.xz "$TOPDIR/SOURCES/"
                   cp monolithic.patch "$TOPDIR/SOURCES/"
+                  curl -fsSL https://raw.githubusercontent.com/Fred78290/nct6687d/main/nct6687.c -o /tmp/nct6687.c
+                  diff -u --label /dev/null --label b/drivers/hwmon/nct6687.c /dev/null /tmp/nct6687.c > fedora/bc250-patches/bc250-0005b-nct6687-src.patch || true
+                  test -s fedora/bc250-patches/bc250-0005b-nct6687-src.patch
                   cp fedora/bc250-patches/bc250-*.patch "$TOPDIR/SOURCES/"
                   cp fedora/kvm_stat.logrotate "$TOPDIR/SOURCES/"
                   # Copy patched config
                   cp linux-${TAR_KVER}/.config "$TOPDIR/SOURCES/config"
-                  rpmbuild --define "_topdir $TOPDIR" -bb ./fedora/kernel.spec
+                  rpmbuild --define "_topdir $TOPDIR" -bb ./fedora/kernel.spec           
 
             - name: Upload RPMs artifact
               if: steps.check-existing.outputs.exists != 'true'
