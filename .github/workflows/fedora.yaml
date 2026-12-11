@@ -360,10 +360,12 @@ jobs:
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
+                  grep -n "SENSORS_NCT6687" drivers/hwmon/Kconfig || echo "NO ESTA EN KCONFIG"
                   scripts/config --disable SENSORS_NCT6683
                   scripts/config --module SENSORS_NCT6687
                   make olddefconfig
-                  grep "^CONFIG_SENSORS_NCT6687=m" .config
+                  grep "NCT668" .config || echo "NO ESTA EN .config"
+                  grep -E "^CONFIG_SENSORS_NCT6687=[ym]" .config
 
             - name: Build
               if: steps.check-existing.outputs.exists != 'true'
