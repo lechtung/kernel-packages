@@ -360,10 +360,13 @@ jobs:
               shell: bash
               run: |
                   cd linux-${{ steps.version.outputs.tar_kver }}
+                  sed -i 's/\r$//' .config
+                  printf '\n' >> .config
                   scripts/config --disable SENSORS_NCT6683
                   scripts/config --module SENSORS_NCT6687
+                  grep -n "NCT668" .config
                   make olddefconfig
-                  grep "^CONFIG_SENSORS_NCT6687=m" .config
+                  grep "^CONFIG_SENSORS_NCT6687=m" .config                  
                
             - name: Build
               if: steps.check-existing.outputs.exists != 'true'
