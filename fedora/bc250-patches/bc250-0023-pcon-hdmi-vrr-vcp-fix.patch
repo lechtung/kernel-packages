@@ -1,0 +1,19 @@
+From: rafa <rafa@bc250>
+Subject: [PATCH] drm/amd/display: keep VRR capable on HDMI/PCON when HDMI VRR is supported
+
+When HDMI VRR is preferred on a PCON/HDMI sink, freesync_vcp_code is
+cleared to 0. Do not clear freesync_capable in that case if
+connector->display_info.hdmi.vrr_cap.supported is true.
+
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -4163,7 +4163,8 @@
+ 	/* HDMI/PCON without an EDID FreeSync VCP code is not FreeSync-capable. */
+ 	if ((sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A ||
+ 	     as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) &&
+-	    !sink->edid_caps.freesync_vcp_code)
++	    !sink->edid_caps.freesync_vcp_code &&
++	    !connector->display_info.hdmi.vrr_cap.supported)
+ 		freesync_capable = false;
+ 
+ 	/* Handle MCCS */
